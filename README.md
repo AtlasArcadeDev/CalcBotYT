@@ -1,6 +1,6 @@
 # CalcBotYT
 
-CalcBotYT is a Python bot that monitors top-level comments from a YouTube video. When a comment contains `@CalcBotYT` followed by a math expression, the bot calculates the result and replies. It checks for comments every 60 seconds and can update its reply if a processed comment is edited.
+CalcBotYT is a Python bot that monitors top-level comments from a YouTube video. When a comment contains `@CalcBotYT` followed by a math expression, the bot calculates the result and replies. It checks for comments every 60 seconds and can update its reply if a comment is edited.
 
 ## Calculator
 
@@ -59,7 +59,7 @@ Create a file named `video_url.txt` in the project directory. Put exactly one Yo
 https://www.youtube.com/watch?v=YOUR_VIDEO_ID
 ```
 
-This file is intentionally not included in the repository. Create it locally after cloning or downloading the project.
+This file is intentionally not included in this repository. Create it locally after cloning or downloading the project.
 
 ### Run the bot
 
