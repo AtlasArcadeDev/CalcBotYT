@@ -94,6 +94,8 @@ Run the test suite with:
 python -m unittest -v
 ```
 
+This will run both `test_calculator.py` and `test_main.py`.
+
 ## License
 
 This code is under an MIT license. Feel free to use, modify and distribute it however you like!
