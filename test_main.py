@@ -1,9 +1,11 @@
 import unittest
 import os
 import tempfile
+import json
 from unittest.mock import patch
 
 import main
+from googleapiclient.errors import HttpError
 
 
 class VideoUrlTests(unittest.TestCase):
@@ -51,6 +53,32 @@ class VideoUrlTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "exactly one"):
                 main.load_video_url(path)
+
+
+class YouTubeApiErrorTests(unittest.TestCase):
+    def make_http_error(self, payload):
+        return HttpError(
+            resp=type("Response", (), {"status": 403, "reason": "Forbidden"})(),
+            content=json.dumps(payload).encode("utf-8")
+        )
+
+    def test_detects_quota_exceeded_response(self):
+        error = self.make_http_error({
+            "error": {
+                "errors": [{"reason": "quotaExceeded"}]
+            }
+        })
+
+        self.assertTrue(main.is_quota_exceeded(error))
+
+    def test_does_not_classify_other_api_errors_as_quota(self):
+        error = self.make_http_error({
+            "error": {
+                "errors": [{"reason": "forbidden"}]
+            }
+        })
+
+        self.assertFalse(main.is_quota_exceeded(error))
 
 
 if __name__ == "__main__":

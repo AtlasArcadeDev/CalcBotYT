@@ -106,6 +106,16 @@ def replace_factorials(expression):
 
 
 def preprocess_expression(expression):
+    expression = expression.rstrip()
+    if expression.endswith("="):
+        expression = expression[:-1].rstrip()
+
+    expression = re.sub(
+        r"√\s*(\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?|pi\b|e\b)",
+        r"sqrt(\1)",
+        expression
+    )
+    expression = expression.replace("√", "sqrt")
     expression = expression.replace("^", "**")
     expression = expression.replace("×", "*")
     expression = expression.replace("÷", "/")

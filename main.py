@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import sqlite3
@@ -23,6 +24,19 @@ TOKEN_FILE = "token.json"
 DATABASE_FILE = "comments.db"
 POLL_INTERVAL_SECONDS = 60
 MAX_RETRY_SECONDS = 900
+
+
+def is_quota_exceeded(error):
+    try:
+        payload = json.loads(error.content.decode("utf-8"))
+    except (AttributeError, UnicodeDecodeError, json.JSONDecodeError):
+        return False
+
+    details = payload.get("error", {})
+    return any(
+        item.get("reason") == "quotaExceeded"
+        for item in details.get("errors", [])
+    )
 
 
 def extract_video_id(url):
@@ -340,11 +354,20 @@ def main():
     youtube = authenticate()
     print("Successfully authenticated!")
 
-    bot_channel_id = verify_authenticated_channel(youtube)
-    initialize_database()
+    try:
+        bot_channel_id = verify_authenticated_channel(youtube)
+        initialize_database()
 
-    print("Loading existing comments...")
-    existing_comments = get_comments(youtube, video_id)
+        print("Loading existing comments...")
+        existing_comments = get_comments(youtube, video_id)
+    except HttpError as error:
+        if not is_quota_exceeded(error):
+            raise
+
+        print("YouTube API quota is exhausted. Check the project's quota in Google Cloud Console.")
+        print("The bot will not retry until you restart it after quota becomes available.")
+        return
+
     seen_comment_ids = {comment["comment_id"] for comment in existing_comments}
 
     print("\n===================================")
@@ -367,6 +390,11 @@ def main():
                 wait_seconds = POLL_INTERVAL_SECONDS
 
             except HttpError as error:
+                if is_quota_exceeded(error):
+                    print("YouTube API quota is exhausted. Check the project's quota in Google Cloud Console.")
+                    print("Stopping CalcBotYT; restarting immediately will not restore quota.")
+                    break
+
                 consecutive_failures += 1
                 wait_seconds = min(POLL_INTERVAL_SECONDS * (2 ** consecutive_failures), MAX_RETRY_SECONDS)
                 print(f"YouTube API error ({error.resp.status}): {error}")

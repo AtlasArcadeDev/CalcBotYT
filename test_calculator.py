@@ -7,6 +7,8 @@ class CalculatorTests(unittest.TestCase):
     def test_existing_calculator_syntax(self):
         cases = {
             "2+2": "4",
+            "2+2=": "4",
+            "2+2= ": "4",
             "2^3": "8",
             "2x3": "6",
             "10%": "0.1",
@@ -25,6 +27,18 @@ class CalculatorTests(unittest.TestCase):
             "(2+3)(4)": "20",
             "2sin(pi/2)": "2",
             "2 x 3": "6"
+        }
+
+        for expression, expected in cases.items():
+            with self.subTest(expression=expression):
+                self.assertEqual(calculate(expression), expected)
+
+    def test_square_root_symbol(self):
+        cases = {
+            "√9": "3",
+            "√(57x43)": "49.5075751779",
+            "√pi": "1.77245385091",
+            "3√9": "9"
         }
 
         for expression, expected in cases.items():
@@ -64,6 +78,10 @@ class CalculatorTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as error:
                     calculate(expression)
                 self.assertEqual(str(error.exception), expected)
+
+    def test_equals_is_only_allowed_at_the_end(self):
+        with self.assertRaises(ValueError):
+            calculate("2=2")
 
 
 if __name__ == "__main__":

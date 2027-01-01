@@ -1,12 +1,14 @@
 # CalcBotYT
 
-CalcBotYT is a Python bot that monitors top-level comments from a YouTube video. When a comment contains `@CalcBotYT` followed by a math expression, the bot calculates the result and replies. It checks for comments every 60 seconds and can update its reply if a comment is edited.
+CalcBotYT is a Python bot that monitors top-level comments from a YouTube video. When a comment contains `@CalcBotYT` followed by a math expression, the bot calculates the result and replies. It checks for comments every 60 seconds and can update its reply if a processed comment is edited.
 
 ## Calculator
 
 Supported operations:
 
 - Addition, subtraction, multiplication, division, and exponentiation (`+`, `-`, `*`, `/`, `^`)
+- A single trailing `=` is accepted
+- Square roots with `sqrt(...)` or `√`; use parentheses around a multi-part radicand, such as `√(2+2)`
 - Implicit multiplication, such as `2pi` and `3(4+1)`
 - Percentages on numeric literals, such as `15%`
 - Factorials, such as `5!`
@@ -59,7 +61,7 @@ Create a file named `video_url.txt` in the project directory. Put exactly one Yo
 https://www.youtube.com/watch?v=YOUR_VIDEO_ID
 ```
 
-This file is intentionally not included in this repository. Create it locally after cloning or downloading the project.
+This file is intentionally not included in the repository. Create it locally after cloning or downloading the project.
 
 ### Run the bot
 
@@ -85,6 +87,7 @@ Keep these local files private:
 - `video_url.txt`
 
 The bot uses the YouTube Data API and is subject to its quota and YouTube policies; polling videos with many comments can consume quota more quickly.
+If the API reports `quotaExceeded`, the bot stops instead of retrying an exhausted quota. Check the quota usage for the Google Cloud project in Google Cloud Console; restarting the bot does not restore quota.
 
 ## Tests
 
@@ -94,8 +97,6 @@ Run the test suite with:
 python -m unittest -v
 ```
 
-This will run both `test_calculator.py` and `test_main.py`.
-
 ## License
 
-This code is under an MIT license. Feel free to use, modify and distribute it however you like!
+CalcBotYT is licensed under the MIT License. See [LICENSE](LICENSE).
