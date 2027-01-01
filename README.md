@@ -99,4 +99,4 @@ python -m unittest -v
 
 ## License
 
-CalcBotYT is licensed under the MIT License. See [LICENSE](LICENSE).
+This code is under an MIT license. Feel free to use, modify and distribute it however you like!
